@@ -157,6 +157,16 @@ input:focus-visible {
   color: var(--error);
 }
 
+.badge {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #fbe4df;
+  color: var(--error);
+  font-size: 13px;
+  font-weight: 700;
+}
+
 @media (max-width: 520px) {
   .panel {
     padding: 20px;

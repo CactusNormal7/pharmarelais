@@ -79,12 +79,24 @@ describe('describeSuccess', () => {
 });
 
 describe('describeFailure', () => {
-  it('garde le bouton après un refus de rôle, pour qu’un préparateur voie toujours le 403', () => {
+  it('affiche le refus de rôle et retire le bouton (403)', () => {
     const failure = describeFailure(
       problemError({ type: PROBLEM_TYPES.role, title: 'Seul un pharmacien peut valider la délivrance.', status: 403 }),
     );
 
     expect(failure.message).toBe('Seul un pharmacien peut valider la délivrance.');
+    expect(failure.hidesAction).toBe(true);
+  });
+
+  it('garde le bouton après une erreur passagère, pour pouvoir réessayer (429)', () => {
+    const failure = describeFailure(
+      problemError({
+        type: PROBLEM_TYPES.tooManyAttempts,
+        title: 'Trop de codes incorrects. Réessayez dans une minute.',
+        status: 429,
+      }),
+    );
+
     expect(failure.hidesAction).toBe(false);
   });
 

@@ -3,7 +3,8 @@ import { formatDate, formatDateTime } from './format';
 import type { DispenseResult, Role } from './types';
 
 const GONE_STATUS = 410;
-const STATUSES_HIDING_ACTION = [409, 410];
+// Refus définitifs (énoncé F19) : réessayer ne changerait rien, le bouton disparaît.
+const STATUSES_HIDING_ACTION = [403, 409, 410];
 const VALIDATION_REQUESTED_MESSAGE = 'Demande envoyée au pharmacien';
 
 export interface DispenseFailure {

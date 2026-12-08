@@ -156,15 +156,6 @@ onMounted(loadRole);
   margin: 0;
 }
 
-.badge {
-  padding: 4px 10px;
-  border-radius: 999px;
-  background: #fbe4df;
-  color: var(--error);
-  font-size: 13px;
-  font-weight: 700;
-}
-
 .details {
   display: grid;
   gap: 12px;
