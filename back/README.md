@@ -1,6 +1,6 @@
 # Back PharmaRelais
 
-Back du comptoir (Fastify + TypeScript, exécuté directement par Node ≥ 24.18). Il sert le contrat
+Back du comptoir (Fastify + TypeScript, exécuté directement par Node ≥ 22.18). Il sert le contrat
 `contracts/pharmarelais-comptoir.openapi.json` sur le port 4010 et appelle MediSlot avec son propre
 jeton OAuth 2 : aucune clé MediSlot n'arrive jamais dans le navigateur.
 
