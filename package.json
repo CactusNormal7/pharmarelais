@@ -3,8 +3,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "npm run back:medislot & npm run back:start & npm run dev:front",
-    "dev:mock": "npm run mock:comptoir & npm run dev:front",
+    "dev": "bash scripts/run-all.sh \"npm run back:medislot\" \"npm run back:start\" \"npm run dev:front\"",
+    "dev:mock": "bash scripts/run-all.sh \"npm run mock:comptoir\" \"npm run dev:front\"",
     "dev:front": "npm --prefix front run dev",
     "back:start": "npm --prefix back start",
     "back:medislot": "npm --prefix back run medislot",
