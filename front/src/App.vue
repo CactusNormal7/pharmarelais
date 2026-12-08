@@ -1,11 +1,13 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref } from 'vue';
 import CounterSearch from './components/CounterSearch.vue';
+import PrescriptionView from './components/PrescriptionView.vue';
 import { COUNTER_PATH, resolveView } from './navigation';
 import { usePrescriptionStore } from './stores/prescription';
 
 const store = usePrescriptionStore();
 const view = ref<'counter' | 'prescription'>('counter');
+const counterMessage = ref<string | null>(null);
 
 function applyLocation(): void {
   const resolution = resolveView(location.pathname, store.prescription !== null);
@@ -18,8 +20,14 @@ function applyLocation(): void {
   view.value = resolution.view;
 }
 
-function backToCounter(): void {
+function backToCounter(message: string | null = null): void {
+  counterMessage.value = message;
   history.pushState(null, '', COUNTER_PATH);
+  applyLocation();
+}
+
+function openPrescription(): void {
+  counterMessage.value = null;
   applyLocation();
 }
 
@@ -37,14 +45,14 @@ onBeforeUnmount(() => window.removeEventListener('popstate', applyLocation));
   </header>
 
   <main class="main">
-    <CounterSearch v-if="view === 'counter'" @opened="applyLocation" />
+    <CounterSearch v-if="view === 'counter'" :initial-message="counterMessage" @opened="openPrescription" />
 
-    <!-- Écran 4 provisoire : remplacé par PrescriptionView en Front 3. -->
-    <section v-else-if="store.prescription" class="panel">
-      <h1>Ordonnance trouvée</h1>
-      <p>{{ store.prescription.patient.prenom }} {{ store.prescription.patient.nom }}</p>
-      <button type="button" class="secondary" @click="backToCounter">Retour</button>
-    </section>
+    <PrescriptionView
+      v-else-if="store.prescription"
+      :prescription="store.prescription"
+      @back="backToCounter()"
+      @session-expired="backToCounter"
+    />
   </main>
 </template>
 

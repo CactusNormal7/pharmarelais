@@ -9,12 +9,13 @@ import { usePrescriptionStore } from '../stores/prescription';
 const UNAUTHORIZED_STATUS = 401;
 const TOO_MANY_REQUESTS_STATUS = 429;
 
+const props = defineProps<{ initialMessage?: string | null }>();
 const emit = defineEmits<{ opened: [] }>();
 
 const store = usePrescriptionStore();
 const codeInput = ref<HTMLInputElement | null>(null);
 const code = ref('');
-const errorMessage = ref<string | null>(null);
+const errorMessage = ref<string | null>(props.initialMessage ?? null);
 const retrySecondsLeft = ref(0);
 const isSearching = ref(false);
 
