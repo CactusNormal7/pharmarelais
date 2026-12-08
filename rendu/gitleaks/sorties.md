@@ -77,7 +77,7 @@ hasard des noms autour du secret : on ne peut pas compter dessus.
 
 ## Étape 5 : règle MediSlot (`.gitleaks.toml`)
 
-Règle dédiée au format du secret, en plus des règles par défaut (fichier `docs/gitleaks/.gitleaks.toml`) :
+Règle dédiée au format du secret, en plus des règles par défaut (fichier `rendu/gitleaks/.gitleaks.toml`) :
 
 ```toml
 [extend]
