@@ -1,11 +1,15 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, ref } from 'vue';
+import { computed, defineAsyncComponent, onBeforeUnmount, ref } from 'vue';
 import { ApiProblemError, UNAVAILABLE_MESSAGE, searchPrescription } from '../api';
 import { formatCode, isCompleteCode, normalizeCode } from '../code';
 import { DEFAULT_RETRY_SECONDS, createCountdown } from '../countdown';
 import { describeFailure, type DispenseFailure } from '../dispense';
 import { PRESCRIPTION_PATH } from '../navigation';
+import { isCameraSupported } from '../qrCode';
 import { usePrescriptionStore } from '../stores/prescription';
+
+// Le décodeur de QR code n'est téléchargé qu'à l'ouverture de la caméra.
+const QrCameraScanner = defineAsyncComponent(() => import('./QrCameraScanner.vue'));
 
 const UNAUTHORIZED_STATUS = 401;
 const TOO_MANY_REQUESTS_STATUS = 429;
@@ -23,6 +27,8 @@ const code = ref('');
 const failure = ref<DispenseFailure | null>(props.initialMessage ? messageOnly(props.initialMessage) : null);
 const retrySecondsLeft = ref(0);
 const isSearching = ref(false);
+const isCameraOpen = ref(false);
+const canUseCamera = isCameraSupported();
 
 const countdown = createCountdown((secondsLeft) => {
   retrySecondsLeft.value = secondsLeft;
@@ -43,6 +49,18 @@ function updateCode(event: Event): void {
 
 function focusCodeInput(): void {
   codeInput.value?.focus();
+}
+
+// Le code lu par la caméra suit le même chemin qu'un code tapé : même champ, même recherche.
+function useScannedCode(scannedCode: string): void {
+  isCameraOpen.value = false;
+  code.value = scannedCode;
+  void search();
+}
+
+function closeCamera(): void {
+  isCameraOpen.value = false;
+  focusCodeInput();
 }
 
 // Une ordonnance annulée peut déjà être refusée ici (410 sur la recherche) : on montre alors
@@ -113,7 +131,18 @@ async function search(): Promise<void> {
         <p v-if="isRetryBlocked" class="retry">Réessayez dans {{ retrySecondsLeft }} s</p>
       </div>
 
-      <button type="button" class="secondary" @click="focusCodeInput">Scanner le QR code</button>
+      <div class="scan-actions">
+        <button type="button" class="secondary" @click="focusCodeInput">Scanner le QR code</button>
+        <button
+          v-if="canUseCamera && !isCameraOpen"
+          type="button"
+          class="secondary"
+          @click="isCameraOpen = true"
+        >
+          Scanner avec la caméra
+        </button>
+      </div>
+      <QrCameraScanner v-if="isCameraOpen" @code="useScannedCode" @close="closeCamera" />
     </form>
   </section>
 </template>
@@ -169,8 +198,10 @@ label {
   font-weight: 600;
 }
 
-.secondary {
-  align-self: flex-start;
+.scan-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
   margin-top: 8px;
 }
 
