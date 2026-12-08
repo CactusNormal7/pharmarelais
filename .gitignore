@@ -1,2 +1,6 @@
 docs/
 .claude/
+node_modules/
+dist/
+.env
+essai-fuite/
