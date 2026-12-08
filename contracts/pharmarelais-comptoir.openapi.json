@@ -168,6 +168,9 @@
           },
           "429": {
             "$ref": "#/components/responses/TropDEssais"
+          },
+          "502": {
+            "$ref": "#/components/responses/Indisponible"
           }
         }
       }
@@ -240,6 +243,9 @@
           },
           "429": {
             "$ref": "#/components/responses/TropDEssais"
+          },
+          "502": {
+            "$ref": "#/components/responses/Indisponible"
           }
         }
       }
@@ -279,6 +285,9 @@
           },
           "429": {
             "$ref": "#/components/responses/TropDEssais"
+          },
+          "502": {
+            "$ref": "#/components/responses/Indisponible"
           }
         }
       }
@@ -483,6 +492,25 @@
                   "type": "/erreurs/trop-d-essais",
                   "title": "Trop de codes incorrects. Réessayez dans une minute.",
                   "status": 429
+                }
+              }
+            }
+          }
+        }
+      },
+      "Indisponible": {
+        "description": "MediSlot ne répond pas ou renvoie une erreur technique : le back ne peut pas répondre à la place de MediSlot.",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            },
+            "examples": {
+              "indisponible": {
+                "value": {
+                  "type": "/erreurs/indisponible",
+                  "title": "Le service est momentanément indisponible.",
+                  "status": 502
                 }
               }
             }
