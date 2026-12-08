@@ -3,10 +3,12 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "lint:contracts": "node node_modules/@redocly/cli/bin/cli.js lint contracts/*.openapi.json",
-    "mock:comptoir": "node node_modules/@stoplight/prism-cli/dist/index.js mock -p 4010 contracts/pharmarelais-comptoir.openapi.json",
-    "mock:partenaire": "node node_modules/@stoplight/prism-cli/dist/index.js mock -p 4011 contracts/medislot-partenaire.openapi.json",
-    "mock:medecin": "node node_modules/@stoplight/prism-cli/dist/index.js mock -p 4012 contracts/medislot-medecin.openapi.json",
+    "dev": "npm run mock:comptoir & npm run dev:front",
+    "dev:front": "npm --prefix front run dev",
+    "lint:contracts": "redocly lint contracts/*.openapi.json",
+    "mock:comptoir": "prism mock -p 4010 contracts/pharmarelais-comptoir.openapi.json",
+    "mock:partenaire": "prism mock -p 4011 contracts/medislot-partenaire.openapi.json",
+    "mock:medecin": "prism mock -p 4012 contracts/medislot-medecin.openapi.json",
     "check:comptoir": "bash scripts/check-comptoir.sh",
     "check:partenaire": "bash scripts/check-partenaire.sh",
     "check:medecin": "bash scripts/check-medecin.sh"
