@@ -165,9 +165,9 @@ describe('délivrance', () => {
     const renewal = await dispense(SEED_IDS.renewable, SEED_CODES.renewable, 'cle-1', authorization);
     const tooEarly = await dispense(SEED_IDS.renewable, SEED_CODES.renewable, 'cle-2', authorization);
 
-    expect(renewal.json()).toMatchObject({ statut: 'A_RENOUVELER', numero: 2, restantes: 1, prochaineDes: '2027-01-06' });
+    expect(renewal.json()).toMatchObject({ statut: 'A_RENOUVELER', numero: 2, restantes: 1, prochaineDes: '2027-01-04' });
     expect(tooEarly.statusCode).toBe(409);
-    expect(tooEarly.json()).toMatchObject({ type: '/erreurs/trop-tot', detail: 'Possible à partir du 06/01/2027.' });
+    expect(tooEarly.json()).toMatchObject({ type: '/erreurs/trop-tot', detail: 'Possible à partir du 04/01/2027.' });
   });
 
   it('refuse de délivrer une ordonnance annulée', async () => {

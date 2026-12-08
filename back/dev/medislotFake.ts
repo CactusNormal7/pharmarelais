@@ -10,8 +10,6 @@ import { createSeedPrescriptions, type StoredPrescription } from './prescription
 
 const TOKEN_LIFETIME_SECONDS = 300;
 const MILLISECONDS_PER_SECOND = 1000;
-const MILLISECONDS_PER_DAY = 86_400_000;
-const RENEWAL_INTERVAL_DAYS = 28;
 const PROBLEM_CONTENT_TYPE = 'application/problem+json';
 const READ_SCOPE = 'prescriptions:read';
 const DISPENSE_SCOPE = 'prescriptions:dispense';
@@ -64,6 +62,12 @@ class FakeProblem extends Error {
 
 function isoDate(date: Date): string {
   return date.toISOString().slice(0, 10);
+}
+
+// Un renouvellement par mois, à la date anniversaire de l'émission (F20 : 2026-12-04 → 2027-01-04).
+function addMonths(isoDay: string, months: number): string {
+  const [year, month, day] = isoDay.split('-').map(Number);
+  return isoDate(new Date(Date.UTC(year, month - 1 + months, day)));
 }
 
 function frenchDate(isoDay: string): string {
@@ -143,7 +147,7 @@ export function buildMediSlotFake({ clientId, clientSecret, now = () => new Date
     renewal.effectuees += 1;
     const remaining = renewal.total - renewal.effectuees;
     if (remaining > 0) {
-      renewal.prochaineDes = isoDate(new Date(now().getTime() + RENEWAL_INTERVAL_DAYS * MILLISECONDS_PER_DAY));
+      renewal.prochaineDes = addMonths(stored.prescription.emiseLe, renewal.effectuees);
     }
     return {
       id: stored.prescription.id,
