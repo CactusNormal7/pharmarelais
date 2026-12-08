@@ -1,0 +1,48 @@
+# Back PharmaRelais
+
+Back du comptoir (Fastify + TypeScript, exécuté directement par Node ≥ 24.18). Il sert le contrat
+`contracts/pharmarelais-comptoir.openapi.json` sur le port 4010 et appelle MediSlot avec son propre
+jeton OAuth 2 : aucune clé MediSlot n'arrive jamais dans le navigateur.
+
+## Lancer
+
+```bash
+cp back/.env.example back/.env   # puis choisir un secret
+npm install --prefix back
+npm run dev                      # faux MediSlot (4011) + back (4010) + front (5173)
+```
+
+`npm run dev:mock` relance l'ancien mode, avec Prism à la place du back.
+
+Aucun écran de connexion n'existe dans le périmètre du TP. Pour ouvrir une session dans le navigateur, exécuter
+dans la console : `document.cookie = 'SESSION=essai; path=/'` (pharmacien) ou
+`'SESSION=essai-preparateur; path=/'` (préparateur).
+
+## Ordonnances du faux MediSlot
+
+| Code           | Cas                                        |
+| -------------- | ------------------------------------------ |
+| `K7QM3XWP9TDA` | simple, délivrable une seule fois          |
+| `M3TF8RWQ2KHN` | renouvelable (2ᵉ délivrance sur 3)         |
+| `P4XB7NC2DJ9V` | annulée par le prescripteur (410)          |
+| `H8ZV3QK6RT2W` | expirée (410)                              |
+
+L'état est en mémoire : redémarrer le faux MediSlot remet les ordonnances à zéro.
+
+## Ce que le back garantit
+
+- Session obligatoire sur toutes les routes (401), délivrance réservée au pharmacien (403), même en appel direct.
+- Le RPPS envoyé à MediSlot vient de la session, jamais du navigateur.
+- Corps validés avec les schémas du contrat ; un champ en trop est refusé (400).
+- Réponses filtrées par les schémas du contrat : un champ que MediSlot ajouterait ne sort pas.
+- Après 5 codes faux en 10 minutes, la session attend 60 s (429 + `Retry-After`).
+- Délivrance envoyée avec une `Idempotency-Key`, réutilisée si l'appel est rejoué.
+- Erreurs techniques de MediSlot masquées (502) ; refus métier relayés tels quels.
+- `X-Content-Type-Options: nosniff`, `Cache-Control: no-store`, pas de CORS ; cookies et `Authorization` masqués dans les logs.
+
+## Tests
+
+```bash
+npm run test:back
+npm --prefix back run typecheck
+```
