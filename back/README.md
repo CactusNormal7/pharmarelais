@@ -29,6 +29,9 @@ dans la console : `document.cookie = 'SESSION=essai; path=/'` (pharmacien) ou
 
 L'état est en mémoire : redémarrer le faux MediSlot remet les ordonnances à zéro.
 
+Les mêmes codes en QR code, plus un QR piégé (une adresse) qui doit être refusé : `back/dev/qr-codes/index.html`,
+à ouvrir sur un téléphone ou un second écran devant la caméra du poste (bouton « Scanner avec la caméra »).
+
 ## Ce que le back garantit
 
 - Session obligatoire sur toutes les routes (401), délivrance réservée au pharmacien (403), même en appel direct.
