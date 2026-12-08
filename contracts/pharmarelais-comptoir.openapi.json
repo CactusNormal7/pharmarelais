@@ -119,6 +119,36 @@
                         "prochaineDes": "2026-12-08"
                       }
                     }
+                  },
+                  "renouvelable": {
+                    "summary": "Ordonnance à renouveler 2 fois, une délivrance déjà faite",
+                    "value": {
+                      "id": "0b7e4d21-8c3a-4f6e-a1d5-7e9c2b4f6a18",
+                      "patient": {
+                        "nom": "Martin",
+                        "prenom": "Hugo",
+                        "dateNaissance": "1958-06-02"
+                      },
+                      "prescripteur": {
+                        "nom": "Dr Julien Roche",
+                        "specialite": "cardiologue",
+                        "rpps": "10000000000"
+                      },
+                      "emiseLe": "2026-11-04",
+                      "valableJusquAu": "2027-02-04",
+                      "lignes": [
+                        {
+                          "medicament": "Metformine 1000 mg",
+                          "posologie": "1 comprimé matin et soir",
+                          "duree": "1 mois, à renouveler 2 fois"
+                        }
+                      ],
+                      "renouvellement": {
+                        "total": 3,
+                        "effectuees": 1,
+                        "prochaineDes": "2026-12-04"
+                      }
+                    }
                   }
                 }
               }
@@ -129,6 +159,15 @@
           },
           "401": {
             "$ref": "#/components/responses/SessionAbsente"
+          },
+          "404": {
+            "$ref": "#/components/responses/Introuvable"
+          },
+          "410": {
+            "$ref": "#/components/responses/PlusValable"
+          },
+          "429": {
+            "$ref": "#/components/responses/TropDEssais"
           }
         }
       }
@@ -165,6 +204,17 @@
                       "restantes": 0,
                       "delivreeLe": "2026-12-09T10:42:00+01:00"
                     }
+                  },
+                  "renouvelable": {
+                    "summary": "Deuxième délivrance d'une ordonnance à renouveler",
+                    "value": {
+                      "id": "0b7e4d21-8c3a-4f6e-a1d5-7e9c2b4f6a18",
+                      "statut": "A_RENOUVELER",
+                      "numero": 2,
+                      "restantes": 1,
+                      "delivreeLe": "2026-12-09T10:42:00+01:00",
+                      "prochaineDes": "2027-01-04"
+                    }
                   }
                 }
               }
@@ -175,6 +225,21 @@
           },
           "401": {
             "$ref": "#/components/responses/SessionAbsente"
+          },
+          "403": {
+            "$ref": "#/components/responses/RoleInsuffisant"
+          },
+          "404": {
+            "$ref": "#/components/responses/Introuvable"
+          },
+          "409": {
+            "$ref": "#/components/responses/ConflitDelivrance"
+          },
+          "410": {
+            "$ref": "#/components/responses/PlusValable"
+          },
+          "429": {
+            "$ref": "#/components/responses/TropDEssais"
           }
         }
       }
@@ -202,6 +267,18 @@
           },
           "401": {
             "$ref": "#/components/responses/SessionAbsente"
+          },
+          "404": {
+            "$ref": "#/components/responses/Introuvable"
+          },
+          "409": {
+            "$ref": "#/components/responses/DejaDelivree"
+          },
+          "410": {
+            "$ref": "#/components/responses/PlusValable"
+          },
+          "429": {
+            "$ref": "#/components/responses/TropDEssais"
           }
         }
       }
@@ -277,6 +354,148 @@
               }
             }
           }
+        }
+      },
+      "RoleInsuffisant": {
+        "description": "La personne connectée est préparateur : seul un pharmacien valide la délivrance. Le back refuse même si le front a caché le bouton.",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            },
+            "examples": {
+              "preparateur": {
+                "value": {
+                  "type": "/erreurs/role",
+                  "title": "Seul un pharmacien peut valider la délivrance.",
+                  "status": 403
+                }
+              }
+            }
+          }
+        }
+      },
+      "Introuvable": {
+        "description": "Aucune ordonnance ne correspond à ce code.",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            },
+            "examples": {
+              "introuvable": {
+                "value": {
+                  "type": "/erreurs/introuvable",
+                  "title": "Aucune ordonnance ne correspond à ce code.",
+                  "status": 404
+                }
+              }
+            }
+          }
+        }
+      },
+      "DejaDelivree": {
+        "description": "L'ordonnance a déjà été délivrée. La réponse ne dit ni où ni quand.",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            },
+            "examples": {
+              "dejaDelivree": {
+                "$ref": "#/components/examples/DejaDelivree"
+              }
+            }
+          }
+        }
+      },
+      "ConflitDelivrance": {
+        "description": "Délivrance impossible : déjà délivrée, ou renouvellement demandé avant la date prévue.",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            },
+            "examples": {
+              "dejaDelivree": {
+                "$ref": "#/components/examples/DejaDelivree"
+              },
+              "tropTot": {
+                "value": {
+                  "type": "/erreurs/trop-tot",
+                  "title": "Le prochain renouvellement n'est pas encore possible.",
+                  "detail": "Possible à partir du 04/01/2027.",
+                  "status": 409
+                }
+              }
+            }
+          }
+        }
+      },
+      "PlusValable": {
+        "description": "Ordonnance expirée, ou annulée par le prescripteur. Les deux cas ont un type distinct ; l'annulation ne donne pas sa raison médicale.",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            },
+            "examples": {
+              "expiree": {
+                "value": {
+                  "type": "/erreurs/expiree",
+                  "title": "Cette ordonnance n'est plus valable.",
+                  "status": 410
+                }
+              },
+              "annulee": {
+                "value": {
+                  "type": "/erreurs/annulee",
+                  "title": "Le prescripteur a annulé cette ordonnance.",
+                  "detail": "Ne délivrez pas. Orientez le patient vers son médecin.",
+                  "status": 410
+                }
+              }
+            }
+          }
+        }
+      },
+      "TropDEssais": {
+        "description": "Trop de codes incorrects depuis ce poste : nouvel essai possible après Retry-After secondes.",
+        "headers": {
+          "Retry-After": {
+            "description": "Nombre de secondes avant un nouvel essai.",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "example": 60
+          }
+        },
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            },
+            "examples": {
+              "tropDEssais": {
+                "value": {
+                  "type": "/erreurs/trop-d-essais",
+                  "title": "Trop de codes incorrects. Réessayez dans une minute.",
+                  "status": 429
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "examples": {
+      "DejaDelivree": {
+        "value": {
+          "type": "/erreurs/deja-delivree",
+          "title": "Cette ordonnance a déjà été délivrée.",
+          "status": 409
         }
       }
     },

@@ -51,6 +51,22 @@ expect_body() {
   fi
 }
 
+# expect_header <nom> <valeur attendue> <description> <arguments curl…>
+expect_header() {
+  local name=$1 expected=$2 description=$3
+  shift 3
+  local headers
+  if ! headers=$(curl -s -o /dev/null -D - "$@"); then
+    fail "$description" "aucune réponse du serveur"
+    return
+  fi
+  if grep -qi -- "^$name: $expected" <<<"$headers"; then
+    pass "$description"
+  else
+    fail "$description" "en-tête « $name: $expected » absent"
+  fi
+}
+
 finish() {
   if ((failures > 0)); then
     printf '\n%d échec(s).\n' "$failures"
