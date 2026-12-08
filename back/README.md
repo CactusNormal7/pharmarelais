@@ -14,9 +14,12 @@ npm run dev                      # faux MediSlot (4011) + back (4010) + front (5
 
 `npm run dev:mock` relance l'ancien mode, avec Prism à la place du back.
 
-Aucun écran de connexion n'existe dans le périmètre du TP. Pour ouvrir une session dans le navigateur, exécuter
-dans la console : `document.cookie = 'SESSION=essai; path=/'` (pharmacien) ou
-`'SESSION=essai-preparateur; path=/'` (préparateur).
+Aucun écran de connexion n'existe dans le périmètre du TP : en dev, le proxy Vite ajoute le cookie
+`SESSION=essai` (pharmacien) aux requêtes qui n'en ont pas. Pour jouer le préparateur :
+`DEV_SESSION=essai-preparateur npm run dev`.
+
+Les scripts `npm run check:*` vérifient les contrats servis par Prism : arrêter `npm run dev`, qui occupe
+le port 4010, puis lancer `npm run mock:comptoir` (ou `mock:partenaire`, `mock:medecin`).
 
 ## Ordonnances du faux MediSlot
 
@@ -40,7 +43,7 @@ Les mêmes codes en QR code, plus un QR piégé (une adresse) qui doit être ref
 - Réponses filtrées par les schémas du contrat : un champ que MediSlot ajouterait ne sort pas.
 - Après 5 codes faux en 10 minutes, la session attend 60 s (429 + `Retry-After`).
 - Délivrance envoyée avec une `Idempotency-Key`, réutilisée si l'appel est rejoué.
-- Erreurs techniques de MediSlot masquées (502) ; refus métier relayés tels quels.
+- Erreurs techniques de MediSlot masquées (502, déclaré dans le contrat) ; refus métier relayés tels quels.
 - `X-Content-Type-Options: nosniff`, `Cache-Control: no-store`, pas de CORS ; cookies et `Authorization` masqués dans les logs.
 
 ## Tests

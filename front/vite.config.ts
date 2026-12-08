@@ -1,7 +1,12 @@
 import { defineConfig } from 'vite';
 import vue from '@vitejs/plugin-vue';
 
-const COUNTER_MOCK_URL = 'http://127.0.0.1:4010';
+const COUNTER_API_URL = 'http://127.0.0.1:4010';
+const SESSION_COOKIE = 'SESSION';
+// Session de dev posée par le proxy : aucun écran de connexion n'existe dans le périmètre du TP.
+// DEV_SESSION=essai-preparateur pour jouer le préparateur. Le proxy n'existe qu'en dev.
+const DEFAULT_DEV_SESSION = 'essai';
+const devSession = process.env.DEV_SESSION ?? DEFAULT_DEV_SESSION;
 const ME_PATH = '/api/comptoir/moi';
 const PRESCRIPTION_ACTIONS_PATH = '/api/comptoir/ordonnances/';
 
@@ -26,10 +31,14 @@ export default defineConfig({
     port: 5173,
     proxy: {
       '/api': {
-        target: COUNTER_MOCK_URL,
+        target: COUNTER_API_URL,
         changeOrigin: true,
         configure: (proxy) => {
           proxy.on('proxyReq', (proxyRequest, request) => {
+            const hasSession = request.headers.cookie?.includes(`${SESSION_COOKIE}=`) ?? false;
+            if (!hasSession) {
+              proxyRequest.setHeader('Cookie', `${SESSION_COOKIE}=${devSession}`);
+            }
             const postPrefer = preferForPost(request.url);
             if (postPrefer && request.method === 'POST') {
               proxyRequest.setHeader('Prefer', postPrefer);
