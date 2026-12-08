@@ -10,6 +10,18 @@ const PARIS_DATE_TIME = new Intl.DateTimeFormat('fr-FR', {
   hourCycle: 'h23',
 });
 
+// Le format en-CA donne directement AAAA-MM-JJ, celui des dates du contrat.
+const PARIS_ISO_DATE = new Intl.DateTimeFormat('en-CA', {
+  timeZone: PHARMACY_TIME_ZONE,
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+});
+
+export function todayInParis(now: Date = new Date()): string {
+  return PARIS_ISO_DATE.format(now);
+}
+
 // Une date seule du contrat (« 2026-12-08 ») n'a pas d'heure : on la découpe
 // sans passer par Date, qui la lirait en UTC et pourrait décaler le jour.
 export function formatDate(isoDate: string): string {
