@@ -1,0 +1,20 @@
+{
+  "name": "pharmarelais",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "npm run mock:comptoir & npm run dev:front",
+    "dev:front": "npm --prefix front run dev",
+    "lint:contracts": "redocly lint contracts/*.openapi.json",
+    "mock:comptoir": "prism mock -p 4010 contracts/pharmarelais-comptoir.openapi.json",
+    "mock:partenaire": "prism mock -p 4011 contracts/medislot-partenaire.openapi.json",
+    "mock:medecin": "prism mock -p 4012 contracts/medislot-medecin.openapi.json",
+    "check:comptoir": "bash scripts/check-comptoir.sh",
+    "check:partenaire": "bash scripts/check-partenaire.sh",
+    "check:medecin": "bash scripts/check-medecin.sh"
+  },
+  "devDependencies": {
+    "@redocly/cli": "2.88.0",
+    "@stoplight/prism-cli": "5.16.0"
+  }
+}
